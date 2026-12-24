@@ -1,6 +1,6 @@
 cask "nemos-desktop" do
-  version "1.67.0"
-  sha256 "5a6a94dfc38f23d41bff3fbab195e1f33f9f700a1ca8b3ab0c736841cc2f7dec"
+  version "1.68.0"
+  sha256 "8585adb52869e15d2a4bfe92ccf0e3afb2551e80dbfb4257a6a620060a94f684"
 
   url "https://github.com/nemos-suite/nemos-desktop/releases/download/v#{version}/Nemos-Desktop-macOS.dmg"
   name "Nemos Desktop"
