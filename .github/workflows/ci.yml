@@ -1,0 +1,36 @@
+name: CI
+
+# The cask is written by the releases of nemos-desktop: this says when one of them wrote something Homebrew refuses.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put this commit in place of the tap
+        run: |
+          brew=/home/linuxbrew/.linuxbrew/bin
+          echo "$brew" >> "$GITHUB_PATH"
+          tap="$("$brew/brew" --repository)/Library/Taps/nemos-suite/homebrew-tap"
+          mkdir -p "$(dirname "$tap")"
+          cp -R "$GITHUB_WORKSPACE" "$tap"
+          # Homebrew skips the casks of a tap that is not trusted: the audit would pass without reading anything
+          "$brew/brew" trust nemos-suite/tap
+      - run: brew style nemos-suite/tap
+      - run: brew audit --cask nemos-suite/tap/nemos-desktop
